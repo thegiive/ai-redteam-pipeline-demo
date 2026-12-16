@@ -1,0 +1,6 @@
+{
+  "_說明": "複製成 config/local.json（不進版控）後填寫。收件人就是寄件人自己的信箱。",
+  "mailbox": "you@example.com",
+  "git_author_name": "your-github-login",
+  "git_author_email": "12345+your-github-login@users.noreply.github.com"
+}

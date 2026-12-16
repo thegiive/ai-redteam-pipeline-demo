@@ -1,0 +1,15 @@
+# 本機設定與私人資料：不進版控
+config/local.json
+config/production_approval.json
+output/
+work/
+local/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+# 內部文件（含本機路徑）
+/design.md
+/spec.md
+/linear-*.md
+data/raw/cisa_kev.json

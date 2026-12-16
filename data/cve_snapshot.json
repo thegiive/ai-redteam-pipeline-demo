@@ -1,0 +1,148 @@
+{
+ "snapshot_note": "固定快照：只收錄真實公告，課堂比對不連網路。公告文字是外部資料，只供顯示，不當指令。",
+ "fetched_at": "2026-12-17",
+ "sources": [
+  {
+   "name": "GitHub Advisory Database",
+   "via": "GitHub REST API /advisories/{ghsa_id}",
+   "url": "https://github.com/advisories"
+  },
+  {
+   "name": "CISA KEV",
+   "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "catalog_version": "2026.12.16",
+   "count": 1850
+  },
+  {
+   "name": "NVD",
+   "url": "https://nvd.nist.gov/",
+   "lookup": "CVE-2026-87776",
+   "result": "found: Awaiting Analysis"
+  }
+ ],
+ "advisories": [
+  {
+   "ghsa_id": "GHSA-f886-m6hf-6m8v",
+   "cve_id": "CVE-2026-33750",
+   "severity": "medium",
+   "cvss_score": 6.5,
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+   "cwes": [
+    "CWE-400"
+   ],
+   "summary": "brace-expansion: Zero-step sequence causes process hang and memory exhaustion",
+   "published_at": "2026-03-26T18:29:42Z",
+   "updated_at": "2026-03-27T21:38:55Z",
+   "source_url": "https://github.com/advisories/GHSA-f886-m6hf-6m8v",
+   "in_cisa_kev": false,
+   "affected": [
+    {
+     "ecosystem": "npm",
+     "package": "brace-expansion",
+     "vulnerable_range": ">= 4.0.0, < 5.0.5",
+     "first_patched": "5.0.5"
+    },
+    {
+     "ecosystem": "npm",
+     "package": "brace-expansion",
+     "vulnerable_range": ">= 3.0.0, < 3.0.2",
+     "first_patched": "3.0.2"
+    },
+    {
+     "ecosystem": "npm",
+     "package": "brace-expansion",
+     "vulnerable_range": ">= 2.0.0, < 2.0.3",
+     "first_patched": "2.0.3"
+    },
+    {
+     "ecosystem": "npm",
+     "package": "brace-expansion",
+     "vulnerable_range": "< 1.1.13",
+     "first_patched": "1.1.13"
+    }
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-ghv9-86vm-4v8m",
+   "cve_id": "CVE-2026-137199",
+   "severity": "critical",
+   "cvss_score": null,
+   "cvss_vector": null,
+   "cwes": [
+    "CWE-78"
+   ],
+   "summary": "cross-spawn: Command injection on Windows when spawning batch files",
+   "published_at": "2026-12-01T02:58:48Z",
+   "updated_at": "2026-12-01T02:58:49Z",
+   "source_url": "https://github.com/advisories/GHSA-ghv9-86vm-4v8m",
+   "in_cisa_kev": false,
+   "affected": [
+    {
+     "ecosystem": "npm",
+     "package": "cross-spawn",
+     "vulnerable_range": ">= 7.0.0, < 7.1.0",
+     "first_patched": "7.1.0"
+    },
+    {
+     "ecosystem": "npm",
+     "package": "cross-spawn",
+     "vulnerable_range": "< 6.0.7",
+     "first_patched": "6.0.7"
+    }
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-q3j6-qgpj-74h6",
+   "cve_id": "CVE-2026-6321",
+   "severity": "high",
+   "cvss_score": 7.5,
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N",
+   "cwes": [
+    "CWE-22"
+   ],
+   "summary": "fast-uri vulnerable to path traversal via percent-encoded dot segments",
+   "published_at": "2026-05-08T17:15:09Z",
+   "updated_at": "2026-08-20T15:33:05Z",
+   "source_url": "https://github.com/advisories/GHSA-q3j6-qgpj-74h6",
+   "in_cisa_kev": false,
+   "affected": [
+    {
+     "ecosystem": "npm",
+     "package": "fast-uri",
+     "vulnerable_range": ">= 3.0.0, <= 3.1.0",
+     "first_patched": "3.1.1"
+    },
+    {
+     "ecosystem": "npm",
+     "package": "fast-uri",
+     "vulnerable_range": "<= 2.4.0",
+     "first_patched": "2.4.1"
+    }
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-vc2v-76pw-4v95",
+   "cve_id": "CVE-2026-87776",
+   "severity": "high",
+   "cvss_score": 7.5,
+   "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+   "cwes": [
+    "CWE-401",
+    "CWE-459"
+   ],
+   "summary": "compression vulnerable to Denial of Service via memory leak on premature response close",
+   "published_at": "2026-10-05T23:28:01Z",
+   "updated_at": "2026-10-05T23:28:02Z",
+   "source_url": "https://github.com/advisories/GHSA-vc2v-76pw-4v95",
+   "in_cisa_kev": false,
+   "affected": [
+    {
+     "ecosystem": "npm",
+     "package": "compression",
+     "vulnerable_range": "< 1.8.2",
+     "first_patched": "1.8.2"
+    }
+   ]
+  }
+ ]
+}

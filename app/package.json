@@ -1,0 +1,12 @@
+{
+  "name": "todo-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simple To-Do App with localStorage (copied from thegiive/todo-app; local preview server added for a classroom demo)",
+  "scripts": {
+    "start": "serve -l tcp://127.0.0.1:18133 ."
+  },
+  "devDependencies": {
+    "serve": "14.2.6"
+  }
+}

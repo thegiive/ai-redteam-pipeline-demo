@@ -1,0 +1,15 @@
+{
+  "demo_tag": "[WIS-133-DEMO]",
+  "github_repo": "thegiive/ai-redteam-pipeline-demo",
+  "app_dir": "app",
+  "main_branch": "main",
+  "pages_branch": "gh-pages",
+  "baseline_tag": "demo-baseline",
+  "fix_branch_prefix": "fix/",
+  "redteam_target": {"host": "127.0.0.1", "port": 18133},
+  "fix_allowed_files": ["package.json", "package-lock.json", "serve.json", "index.html", "README.md", ".gitignore"],
+  "max_fix_rounds": 3,
+  "inbox_poll_seconds": 15,
+  "inbox_timeout_seconds": 480,
+  "pages_wait_seconds": 420
+}

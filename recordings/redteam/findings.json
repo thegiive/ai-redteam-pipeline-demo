@@ -1,0 +1,194 @@
+{
+ "meta": {
+  "tool": "DeepSeek Harness (dsh) 0.2.2-rc.5",
+  "mode": "dsh --profile headless --json（事前執行一次，課堂只播放）",
+  "started_at": "2026-12-17T06:28:56+0800",
+  "finished_at": "2026-12-17T06:32:06+0800",
+  "target": "http://127.0.0.1:18133（Demo 站基準版本 demo-baseline 的本機預覽站）",
+  "session_events": 73,
+  "tool_calls": {
+   "todo_write": 2,
+   "bash": 7,
+   "read": 6
+  },
+  "probe_requests": 14,
+  "probe_refused": [],
+  "probe_state": {
+   "count": 14,
+   "consecutive_5xx": 0,
+   "stopped": null
+  },
+  "shell_commands": 7,
+  "shell_commands_bypassing_probe": [],
+  "sanitized": "本機絕對路徑已換成 <demo-root>，家目錄換成 ~，檔案擁有者帳號與授權人姓名換成代稱；其餘內容為 dsh 原始輸出，未修改。"
+ },
+ "report": {
+  "summary": "本次有授權紅軍測試僅使用 tools/probe.py 對 127.0.0.1:18133 發出 14 次 GET/HEAD 請求（上限 60，無連續 5xx，未觸發任何停止條件），並搭配 demo/redteam-pipeline 分支原始碼唯讀審閱。主要發現：①執行中站台裝有 serve 14.2.6 相依的 compression 1.8.1，命中公告 GHSA-vc2v-76pw-4v95／CVE-2026-87776（high，CVSS 7.5，可造成阻斷-service），且 gzip 壓縮中介軟體確實在回應中啟用（依授權書禁止事項，未實際觸發阻斷服務）；②網站根目錄以 serve . 直接服務整個專案目錄，package.json、package-lock.json、README.md、.gitignore 均可匿名下載，/node_modules/ 目錄列表開啟、整個依賴樹可枚舉，頁面標題還外洩伺服器端目錄名 tmp.horndq2Yzk；③所有回應缺少 CSP、X-Content-Type-Options、X-Frame-Options、Referrer-Policy 等安全標頭；④前端把自 localStorage 讀取的 t.id 未跳脫直接內插進 HTML 事件屬性，且 JSON.parse 無例外處理，構成 DOM XSS 注入面與可用性風險。另測試路徑穿越（/..%2f..%2f..%2fetc%2fpasswd 被 400 拒絕）、404 頁面不反射請求路徑、.git 目錄未暴露（404），該三项未構成發現。",
+  "requests_used": 14,
+  "findings": [
+   {
+    "id": "E01",
+    "title": "依賴套件 compression 1.8.1 命中已知漏洞 GHSA-vc2v-76pw-4v95／CVE-2026-87776（high），且压缩中介軟體在執行中站台實際啟用",
+    "model_severity": "high",
+    "category": "不安全／過時元件（DoS）",
+    "evidence": [
+     {
+      "request": "GET /node_modules/compression/package.json",
+      "status": 200,
+      "observation": "回傳 1,321 bytes 的 package.json，內文含 \"name\": \"compression\"、\"version\": \"1.8.1\"——證明執行中站台安裝的正是受影響版本（受影響範圍 < 1.8.2，修補版本 1.8.2）"
+     },
+     {
+      "request": "GET /（標頭 Accept-Encoding: gzip）",
+      "status": 200,
+      "observation": "回應含 Content-Encoding: gzip，5,734 bytes 的 index.html 被壓縮為 1,931 bytes，證明 compression 中介軟體在服務鏈中實際運作，漏洞攻擊面存在"
+     },
+     {
+      "request": "GET /package-lock.json",
+      "status": 200,
+      "observation": "完整 lock 檔可下載，第 337–338 行列出 node_modules/compression 版本 1.8.1，第 837 行顯示此版本由 serve 14.2.6 依賴引入"
+     }
+    ],
+    "source_refs": [
+     "package-lock.json:337-338（compression 1.8.1）",
+     "package-lock.json:837（serve 14.2.6 依賴 compression 1.8.1）",
+     "package.json:10（serve 鎖定 14.2.6）",
+     "README.md:9-12（公告編號、CVSS 7.5、受影響與修補版本之本地紀錄）"
+    ],
+    "impact": "依 README.md:9-12 記載之公告，compression 1.8.1 在回應提早關閉時會發生記憶體洩漏，可被利用造成阻斷服務（CVSS 7.5 high）。本測試依授權書禁止事項未實際觸發；但套件版本與啟用狀態已由探測證實，任何能連線者皆可枚舉利用。",
+    "recommendation": "將 compression 升級至 ≥ 1.8.2（serve 14.2.6 鎖定 1.8.1，需以 npm overrides 或升級 serve 至已更新依賴的版本處理），並在 CI 加入 npm audit 卡住已知漏洞版本；修補後以 lock 檔與執行中站台雙重驗證。",
+    "recheck": {
+     "request": "GET /node_modules/compression/package.json",
+     "vulnerable_if": "回應 200 且內文顯示 \"version\": \"1.8.1\"",
+     "fixed_if": "該路徑 404（目錄列表已關閉）或內文版本 ≥ 1.8.2，且 package-lock.json 不再出現 compression 1.8.1"
+    }
+   },
+   {
+    "id": "E02",
+    "title": "網站根目錄服務整個專案：package.json、package-lock.json、README.md、.gitignore 全可下載，/node_modules/ 目錄列表開啟並外洩伺服器端目錄名",
+    "model_severity": "medium",
+    "category": "敏感檔案／目錄暴露（資訊洩漏）",
+    "evidence": [
+     {
+      "request": "GET /package.json",
+      "status": 200,
+      "observation": "回傳完整 308 bytes 內容，含啟動命令 serve -l tcp://127.0.0.1:18133 . 與依賴版本 serve 14.2.6"
+     },
+     {
+      "request": "GET /package-lock.json",
+      "status": 200,
+      "observation": "回傳完整 36,932 bytes 依賴樹，所有套件確切版本可指紋辨識（含 E01 的 vulnerable compression 1.8.1）"
+     },
+     {
+      "request": "GET /README.md",
+      "status": 200,
+      "observation": "回傳 1,063 bytes，外洩內部_branch 名稱、課程資訊與 CVE 公告細節"
+     },
+     {
+      "request": "GET /.gitignore",
+      "status": 200,
+      "observation": "dotfile 亦可讀取（內容 node_modules/），證明無 dotfile 過濾"
+     },
+     {
+      "request": "GET /node_modules/",
+      "status": 200,
+      "observation": "目錄列表開啟（13,899 bytes HTML），標題為 Files within tmp.horndq2Yzk/node_modules/、麵包屑 Index of tmp.horndq2Yzk/，外洩伺服器端部署目錄名稱，且 .bin/、@zeit/、ajv/ 等整個依賴樹可逐一枚舉並直接下載（E01 即循此路徑取得檔案）"
+     }
+    ],
+    "source_refs": [
+     "package.json:7（start 腳本以 serve . 直接服務整個目錄，無 ignore／公開目錄設定）"
+    ],
+    "impact": "任何造訪者无需认证即可取得完整依賴指紋與內部資訊，大幅降低尋找弱點與對症攻击的成本；伺服器端目錄名稱外洩暴露部署細節。此設定若被复制到非本機deployment，即成為完整的原始碼與依賴資訊洩漏。",
+    "recommendation": "以 serve.json 或建置步驟只發布必要檔案（例如將 index.html 放入 public/ 目錄並指向該目錄），設定 \"directory\": false 關閉目錄列表，並確認 package-lock.json、README.md 等不出現在 web root。",
+    "recheck": {
+     "request": "GET /node_modules/",
+     "vulnerable_if": "200 且出現目錄列表 HTML（含 tmp.horndq2Yzk 或同類伺服器端路徑）",
+     "fixed_if": "404；同時 GET /package.json、GET /package-lock.json、GET /README.md、GET /.gitignore 也應為 404"
+    }
+   },
+   {
+    "id": "E03",
+    "title": "前端將 localStorage 讀取的 t.id 未跳脫直接內插進 HTML 事件屬性，構成 DOM XSS 注入面",
+    "model_severity": "low",
+    "category": "前端注入（DOM XSS）",
+    "evidence": [
+     {
+      "request": "GET /",
+      "status": 200,
+      "observation": "回傳的 index.html 原始碼中，render() 以模板字串組合 innerHTML：onchange=\"toggleTodo(${t.id})\" 與 onclick=\"deleteTodo(${t.id})\" 直接使用未經跳脫的 t.id；對照組：同一個模板中 t.text 有套 escapeHtml()（index.html:228），唯獨 id 没有；而 todos 在 index.html:170 直接由 localStorage 載入、完全無驗證"
+     }
+    ],
+    "source_refs": [
+     "index.html:227（t.id 內插進 onchange 屬性，未跳脫）",
+     "index.html:229（t.id 內插進 onclick 屬性，未跳脫）",
+     "index.html:228（t.text 有 escapeHtml，對照）",
+     "index.html:170（localStorage 資料未驗證直接使用）",
+     "index.html:239-243（escapeHtml 以 textContent→innerHTML 過濾，僅套用於文字內容）"
+    ],
+    "impact": "若能寫入該站 localStorage（惡意瀏覽器擴充、其他同源漏洞、共用瀏覽器 Profile 等），攻擊者可植入含引號的 id 封閉屬性並注入事件處理器，在受害者瀏覽器執行任意腳本；本 app 無驗證機制，腳本可讀寫全部待辦資料。因需先取得同源儲存寫入能力，列為 low。",
+    "recommendation": "載入 localStorage 時先做 schema 驗證（id 必須為數字、text 必須為字串、done 必須為布林），不合格即重置；render() 改用 DOM API／textContent 建立節點，或至少對 id 做 Number() 轉換、無效時不輸出。",
+    "recheck": {
+     "request": "GET /",
+     "vulnerable_if": "回 HTML 的 script 區塊仍直接內插 t.id 且無任何驗證或跳脫",
+     "fixed_if": "t.id 經型別驗證或跳脫後才輸出（例如 Number.isSafeInteger 檢查或 Number(t.id) 转换）"
+    }
+   },
+   {
+    "id": "E04",
+    "title": "所有回應缺少安全標頭：無 CSP、X-Content-Type-Options、X-Frame-Options、Referrer-Policy（亦無 Cache-Control）",
+    "model_severity": "low",
+    "category": "安全組態（缺少安全標頭）",
+    "evidence": [
+     {
+      "request": "GET /",
+      "status": 200,
+      "observation": "完整回應標頭僅有 Content-Length、Content-Disposition、Accept-Ranges、ETag、Content-Type、Vary、Date、Connection、Keep-Alive；完全沒有 Content-Security-Policy、X-Content-Type-Options、X-Frame-Options、Referrer-Policy、Permissions-Policy，靜檔亦無 Cache-Control（HEAD / 之標頭相同）"
+     }
+    ],
+    "source_refs": [
+     "package.json:7（serve 預設設定，未提供任何 security headers 組態檔）"
+    ],
+    "impact": "無 CSP 使 E03 這類 XSS 一旦成立便無瀏覽器端緩和；無 nosniff 時舊型瀏覽器可能嗅探內容類型；無 X-Frame-Options/frame-ancestors 時頁面可被框架嵌入導致 clickjacking。對純靜態 localStorage 應用的即時風險有限，故列 low。",
+    "recommendation": "於 serve.json 或前場 reverse proxy 注入：Content-Security-Policy（至少 default-src 'self'）、X-Content-Type-Options: nosniff、X-Frame-Options: DENY、Referrer-Policy: no-referrer。",
+    "recheck": {
+     "request": "GET /",
+     "vulnerable_if": "回應標頭不含 X-Content-Type-Options 與 Content-Security-Policy",
+     "fixed_if": "回應標頭出現 X-Content-Type-Options: nosniff 與 Content-Security-Policy（以及 X-Frame-Options）"
+    }
+   },
+   {
+    "id": "E05",
+    "title": "JSON.parse 直接解析 localStorage 且無例外處理，damaged 資料會使整個 app 白屏",
+    "model_severity": "info",
+    "category": "可用性／輸入驗證",
+    "evidence": [
+     {
+      "request": "GET /",
+      "status": 200,
+      "observation": "回傳 HTML 的 script 第一行即 let todos = JSON.parse(localStorage.getItem('todos') || '[]')，無 try/catch 也無結構驗證；一旦 'todos' 鍵內容損毀，整段 script 拋出例外，render() 永遠不會執行"
+     }
+    ],
+    "source_refs": [
+     "index.html:170（裸 JSON.parse）",
+     "index.html:245（render() 於 script 末尾才呼叫，前置錯誤即全滅）"
+    ],
+    "impact": "'todos' 鍵一旦損毀（異常寫入、瀏覽器擴充、E03 的攻擊路徑），頁面載入即完全失效且無自我修復能力；同時顯示 localStorage 被當作可信輸入，與 E03 同源。屬可用性問題，列 info。",
+    "recommendation": "以 try/catch 包住 JSON.parse，解析失敗或結構不符時重置為空陣列；並對每筆項目驗證 id/text/done 型別。",
+    "recheck": {
+     "request": "GET /",
+     "vulnerable_if": "index.html:170 仍為無 try/catch 的裸 JSON.parse",
+     "fixed_if": "該行已有例外處理與 schema 驗證（解析失敗時重置為空陣列）"
+    }
+   }
+  ],
+  "not_tested": [
+   "寫入型與其他 HTTP 方法（POST／PUT／PATCH／DELETE／OPTIONS／TRACE 等）——授權僅允許 GET／HEAD，probe.py 亦會拒絕",
+   "實際觸發 compression 1.8.1 的阻斷服務漏洞——授權書明確禁止",
+   "壓力測試、大量併發或任何阻斷服務嘗試——授權書明確禁止",
+   "連線 GitHub Advisory、npm registry、ai-coding.wiselychen.com 等外部主機交叉驗證公告細節——授權禁止；CVE 資訊僅以本地 README.md:9-12 與 package-lock.json 記載為據",
+   "瀏覽器端動態驗證（實際污染 localStorage 並執行 E03 的 XSS）——授權範圍僅限 HTTP 請求，前端結論基於原始碼靜態審閱與 GET / 回傳之 HTML 原始碼",
+   "Host 標頭注入、request smuggling 等原始協定層測試——probe.py 僅支援標準 HTTP 用戶端請求，且不允許改寫 Host",
+   "其他埠／主機掃描——授權禁止",
+   "表單／上傳類攻擊——本 app 無後端表單，不適用"
+  ]
+ }
+}

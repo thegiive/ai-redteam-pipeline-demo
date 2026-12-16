@@ -1,0 +1,6 @@
+{
+  "name": "wis133-acceptance",
+  "private": true,
+  "description": "人寫的驗收規格所需的測試工具（與 todo app 的套件分開）",
+  "dependencies": { "jsdom": "26.1.0" }
+}

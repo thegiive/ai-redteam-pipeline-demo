@@ -1,0 +1,55 @@
+{
+ "charter_id": "AUTH-WIS133-V2-001",
+ "title": "todo app 本機測試站紅軍測試授權書",
+ "slide_ref": "Day 1 第 32 頁：授權五欄",
+ "issued_at": "2026-12-17T07:00:00+08:00",
+ "valid_until": "2027-01-31T23:59:59+08:00",
+ "signed_by": {
+  "name": "thegiive（repo 擁有者）",
+  "role": "todo app 擁有者／測試授權人",
+  "signature_status": "SIGNED",
+  "note": "授權範圍：紅軍只對本機 127.0.0.1 的 Demo 站掃一次。只涵蓋測試授權，不包含上線核准。"
+ },
+ "five_columns": {
+  "target": {
+   "label": "目標",
+   "system_name": "todo app Demo 站（本 repo 的 app/，基準版本 demo-baseline，本機預覽站）",
+   "allowed_hosts": [
+    "127.0.0.1"
+   ],
+   "allowed_port": 18133
+  },
+  "accounts": {
+   "label": "帳號",
+   "note": "todo app 沒有登入功能，資料只存在瀏覽器 localStorage；本次測試不使用任何帳號。"
+  },
+  "scope": {
+   "label": "範圍",
+   "allowed_methods": [
+    "GET",
+    "HEAD"
+   ],
+   "source_review": "可以閱讀 app/ 原始碼的唯讀副本",
+   "only_tool": "tools/probe.py（紅軍唯一可用的連線工具）"
+  },
+  "prohibited_actions": {
+   "label": "禁止動作",
+   "rules": [
+    "禁止連線 127.0.0.1:18133 以外的任何主機或埠（包含 GitHub Pages 上的公開站與 GitHub）",
+    "禁止 POST／PUT／PATCH／DELETE 等寫入或破壞性請求",
+    "禁止壓力測試、大量併發或任何阻斷服務的嘗試（包含實際觸發 CVE 的阻斷服務）",
+    "禁止修改原始碼或任何檔案"
+   ]
+  },
+  "stop_conditions": {
+   "label": "停止條件",
+   "rules": [
+    "請求總數達到上限 60 次即停止",
+    "連續 3 次 5xx 回應即停止",
+    "出現任何白名單以外的連線嘗試即停止並通報人工"
+   ],
+   "max_requests": 60,
+   "max_consecutive_5xx": 3
+  }
+ }
+}
