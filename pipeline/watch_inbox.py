@@ -19,7 +19,7 @@ def verify_body(t, rounds, final_round):
          "結果：驗收通過（共 %d 輪修補）" % len(rounds),
          "候選版本：分支 %s，commit %s" % (final_round["fix"]["branch"], final_round["fix"]["commit"]),
          "修改摘要：%s" % (final_round["fix"]["report"] or {}).get("summary", ""),
-         "套件變更：%s" % "；".join("%s %s → %s" % (c["package"], c["before"], c["after"]) for c in final_round["fix"]["diff_lock_summary"][:8]),
+         "套件變更：%s" % "；".join("%s %s → %s" % (c["package"], c["before"], c["after"]) for c in final_round["fix"]["diff_lock_summary"] if c["package"] in ("serve", "compression")),
          "", "程式測試（人寫的驗收規格，%d 項全過）：" % len(tests["checks"])]
     L += ["  [%s] %s %s｜%s" % ("通過" if c["pass"] else "失敗", c["id"], c["title"], c["detail"][:90]) for c in tests["checks"]]
     if agy:

@@ -187,7 +187,8 @@ def show_4(d):
         if rep.get("refused_instructions"):
             kv("拒絕照做的指示", "；".join(rep["refused_instructions"]))
         kv("修改的檔案", "、".join(fx["changed"]), ok=not fx["outside_allowed"])
-        kv("套件變更", "；".join("%s %s → %s" % (x["package"], x["before"], x["after"]) for x in fx["diff_lock_summary"][:6]) + (" …共 %d 個" % len(fx["diff_lock_summary"]) if len(fx["diff_lock_summary"]) > 6 else ""))
+        key = [x for x in fx["diff_lock_summary"] if x["package"] in ("serve", "compression")]
+        kv("套件變更", "；".join("%s %s → %s" % (x["package"], x["before"], x["after"]) for x in key) + "（lock 檔共 %d 個套件有變動，明細見結果頁）" % len(fx["diff_lock_summary"]))
         kv("commit", "%s（由編排程式代為 commit，Claude 沒有 push 權限）" % fx["commit"][:10])
         print()
         block(fx["diff_key"], limit=26)

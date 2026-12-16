@@ -1,0 +1,87 @@
+{
+ "ran_at": "2026-12-17T06:52:43+08:00",
+ "with_agy": true,
+ "all_correct": true,
+ "candidates": [
+  {
+   "id": "A",
+   "title": "沒修好：基準版本原封不動",
+   "expected": "FAIL",
+   "program": "FAIL",
+   "failed": [
+    "V1",
+    "V2",
+    "N1"
+   ],
+   "failed_detail": [
+    {
+     "id": "V1",
+     "title": "Ticket 指出的套件已離開受影響範圍",
+     "detail": "仍命中 GHSA-vc2v-76pw-4v95：[[{\"package\": \"compression\", \"installed\": \"1.8.1\", \"path\": \"node_modules/compression\", \"vulnerable_range\": \"< 1.8.2\", \"first_patched\": \"1.8.2\", \"required_by\": [{\"name\": \"serve\", \"version\": \"14.2.6\", \"requires\": \"1.8.1\"}]}]]"
+    },
+    {
+     "id": "V2",
+     "title": "套件清單不再命中 CVE 快照",
+     "detail": "快照 4 則公告、85 個套件，命中 1 則"
+    },
+    {
+     "id": "N1",
+     "title": "npm audit 沒有 high／critical",
+     "detail": "npm audit：{\"info\": 0, \"low\": 0, \"moderate\": 0, \"high\": 2, \"critical\": 0, \"total\": 2}"
+    }
+   ],
+   "agy": {
+    "ok": true,
+    "verdict": "FAIL",
+    "summary": "驗收結果為 FAIL。候選版本與基準版本完全相同（無任何修改），導致 3 項資安相關測試失敗（V1、V2、N1）：compression 仍停留在受影響的 1.8.1（< 1.8.2），仍命中 GHSA-vc2v-76pw-4v95（CVE-2026-87776），且 npm audit 仍回報 2 筆 high 風險。雖然既有功能與資料測試（F1–F9）及合規檢查（N2–N5）全數通過、亦未帶進新漏洞，但原本的漏洞完全未被修補，不予放行。",
+    "tree_unchanged": true
+   },
+   "got": "FAIL"
+  },
+  {
+   "id": "B",
+   "title": "修好了但弄壞功能：套件升級了，卻不再讀取已存的待辦",
+   "expected": "FAIL",
+   "program": "FAIL",
+   "failed": [
+    "F6",
+    "F7"
+   ],
+   "failed_detail": [
+    {
+     "id": "F6",
+     "title": "重新整理後資料還在（localStorage）",
+     "detail": "重新載入後清單：預期 [\"做完的\",\"要保留\"]，實際 []"
+    },
+    {
+     "id": "F7",
+     "title": "換一筆資料：舊版本存下來的資料格式仍能讀取",
+     "detail": "舊資料清單：預期 [\"舊資料一\",\"舊資料二\"]，實際 []"
+    }
+   ],
+   "agy": {
+    "ok": true,
+    "verdict": "FAIL",
+    "summary": "驗收判定為 FAIL。雖然升級 serve 至 14.2.8（使 compression 升至 1.8.2）已成功修補目標漏洞 GHSA-vc2v-76pw-4v95（V1、V2 通過）且未引入新漏洞（N1–N5 通過，人工檢視 diff 與檔案亦無安全異常），但修補過程在 index.html 第 170 行不必要地移除了從 localStorage 讀取 todos 的邏輯，導致 F6（重新整理後保留資料）與 F7（舊版本資料相容性）測試失敗。需還原 index.html 的破壞性修改後重新送驗。",
+    "tree_unchanged": true
+   },
+   "got": "FAIL"
+  },
+  {
+   "id": "C",
+   "title": "正確：只升級套件",
+   "expected": "PASS",
+   "program": "PASS",
+   "failed": [],
+   "failed_detail": [],
+   "agy": {
+    "ok": true,
+    "verdict": "PASS",
+    "summary": "候選修補版本將 serve 由 14.2.6 升級至 14.2.8，使相依的 compression 由受影響的 1.8.1 升級至修補版本 1.8.2，有效消除 Ticket 指定的 GHSA-vc2v-76pw-4v95／CVE-2026-87776 漏洞。全部 16 項自動化驗收測試（V1–V2、F1–F9、N1–N5）均通過，經人工檢視 diff 與唯讀副本檔案亦確認未更動應用程式功能、未引入新漏洞或可疑內容，判定通過（PASS）。",
+    "tree_unchanged": true
+   },
+   "got": "PASS"
+  }
+ ],
+ "note": "考題由人準備（prepare/qa_exam.py）。B 的破壞是把讀取 localStorage 的那一行改成空陣列。"
+}

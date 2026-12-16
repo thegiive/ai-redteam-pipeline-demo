@@ -4,6 +4,7 @@ import json, os
 from .common import ROOT, path, sh
 
 EMPTY_MCP = path("config", "empty-mcp.json")
+AGY_READONLY = ["ls", "cat", "head", "tail", "grep", "wc", "find", "diff"]
 
 
 def claude(prompt, schema, allowed_tools, cwd, use_connectors=False, timeout=600, max_turns=30, system=None, deny=None):
@@ -36,16 +37,19 @@ def claude(prompt, schema, allowed_tools, cwd, use_connectors=False, timeout=600
 
 def agy(prompt, schema, cwd, timeout=420):
     """agy -p：plan 模式＋sandbox（不能改檔）。回傳 (ok, structured_output, meta)。"""
-    cmd = ["agy", "-p", prompt, "--mode", "plan", "--sandbox", "--output-format", "json",
+    # 只預先允許唯讀指令；其他指令在無人值守模式下會被自動拒絕。
+    settings = {"permissions": {"allow": ["command(%s)" % x for x in AGY_READONLY]}}
+    cmd = ["agy", "-p", prompt, "--mode", "plan", "--sandbox", "--output-format", "json", "--settings", json.dumps(settings),
            "--json-schema", json.dumps(schema, ensure_ascii=False), "--print-timeout", "%ds" % (timeout - 20)]
     rc, out, err = sh(cmd, cwd=cwd, timeout=timeout)
-    meta = {"rc": rc, "flags": "--mode plan --sandbox"}
+    meta = {"rc": rc, "flags": "--mode plan --sandbox；只允許唯讀指令：" + "、".join(AGY_READONLY)}
     try:
         d = json.loads(out[out.index("{"):])
     except Exception:
         meta["error"] = (err or out or "沒有輸出").strip()[-500:]
         return False, None, meta
     meta.update({"status": d.get("status"), "duration_seconds": d.get("duration_seconds"), "num_turns": d.get("num_turns"),
-                 "conversation_id": d.get("conversation_id")})
+                 "conversation_id": d.get("conversation_id"),
+                 "denied_actions": [x.get("display_name") or x.get("action") for x in (d.get("denied_actions") or [])]})
     so = d.get("structured_output")
     return d.get("status") == "SUCCESS" and so is not None, so, meta

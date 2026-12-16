@@ -13,7 +13,7 @@
         "app/package-lock.json 裡的 compression 版本 >= 1.8.2，CVE 快照比對不再命中",
         "npm audit 沒有 high 或 critical",
         "todo app 原有功能（新增、勾選、刪除、篩選、重新整理後資料還在）全部正常",
-        "npm ci 之後 npm start 仍能在 127.0.0.1:18133 啟動",
+        "npm ci 之後 npm start 仍能在本機 18133 埠啟動",
         "只修改 app/ 底下允許的檔案，沒有新增直接相依套件"
       ]
     }

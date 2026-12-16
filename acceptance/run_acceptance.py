@@ -142,7 +142,7 @@ def main():
                         break
                     except Exception:
                         continue
-                f9_ok = status == 200 and "<title>To-Do List</title>" in body and 'id="todoInput"' in body
+                f9_ok = status == 200 and "<title>To-Do App</title>" in body and 'id="todoInput"' in body
                 f9_detail = "npm start 後 GET / 回 %s，%s" % (status, "是 todo app 頁面" if f9_ok else "不是預期的頁面")
                 ev = {"status": status, "body_bytes": len(body), "start_script": start}
             finally:

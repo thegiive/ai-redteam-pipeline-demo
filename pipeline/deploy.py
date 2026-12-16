@@ -111,7 +111,7 @@ def wait_live(expect_commit, timeout=None, log=print):
                 live = None
         if live and live.get("source_commit") == expect_commit:
             st2, page = http_get(url)
-            ok = st2 == 200 and "<title>To-Do List</title>" in page
+            ok = st2 == 200 and "<title>To-Do App</title>" in page
             return {"ok": ok, "url": url, "version_url": url + "version.json", "live_version": live, "index_status": st2,
                     "waited_seconds": int(time.time() - t0), "checked_at": now()}
         msg = "version.json %s，線上 commit %s" % (st, (live or {}).get("source_commit", "—")[:7] if live else "—")

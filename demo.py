@@ -34,7 +34,7 @@ def title(text, sub):
 
 def tail_until(ctx, cond, timeout, what):
     """等監看程式的進度；同時把它的 log 印出來，讓觀眾看到它在做什麼。"""
-    logp, seen, t0 = os.path.join(ctx["rd"], "watcher.log"), 0, time.time()
+    logp, seen, t0 = os.path.join(ctx["rd"], "watcher.log"), ctx.get("log_seen", 0), time.time()
     while True:
         if os.path.exists(logp):
             lines = open(logp, encoding="utf-8").read().split("\n")
@@ -42,6 +42,7 @@ def tail_until(ctx, cond, timeout, what):
                 if ln.strip():
                     print("  " + c("監看程式│ " + ln, "dim"))
             seen = max(seen, len(lines) - 1)
+            ctx["log_seen"] = seen
         if cond():
             return True
         if os.path.exists(os.path.join(ctx["rd"], "chain_done.json")):

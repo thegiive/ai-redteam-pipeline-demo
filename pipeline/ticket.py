@@ -58,6 +58,13 @@ def body(t):
     return "\n".join(L)
 
 
+def unlink(text):
+    """Gmail 讀信時會把內文裡的網址包成 google.com/url?q=… 的轉址連結；這裡還原成原文。"""
+    import urllib.parse
+    return re.sub(r"https://www\.google\.com/url\?q=([^&\s\"]+)&source=gmail&ust=\d+&sa=E",
+                  lambda m: urllib.parse.unquote(m.group(1)), text or "")
+
+
 def addr(s):
     m = re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", s or "")
     return m.group(0).lower() if m else ""
@@ -71,7 +78,7 @@ def validate_mail(msg, expected, mailbox):
         checks.append({"check": name, "pass": bool(ok), "detail": detail})
         return ok
 
-    subj, text = msg.get("subject", ""), msg.get("body", "")
+    subj, text = msg.get("subject", ""), unlink(msg.get("body", ""))
     ok = chk("主旨帶 %s[TICKET] 與 Ticket 編號" % TAG, subj.startswith(TAG + "[TICKET] " + expected["id"]), subj[:80])
     ok &= chk("寄件人是信箱擁有者本人", addr(msg.get("from")) == mailbox, "寄件人位址相符" if addr(msg.get("from")) == mailbox else "寄件人不符")
     ok &= chk("內文長度在上限內", len(text) <= MAX_LEN, "%d 字" % len(text))
