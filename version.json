@@ -1,11 +1,12 @@
 {
- "kind": "baseline",
- "source_commit": "be8ca90a32e8878377b0781bf9665876de2a68a1",
+ "kind": "release",
+ "source_commit": "92330ad99f6cf8967e1282d43484934fd6347800",
  "ticket": null,
  "packages": {
-  "serve": "14.2.6",
-  "compression": "1.8.1"
+  "serve": "14.2.8",
+  "compression": "1.8.2"
  },
- "approved_by": null,
- "deployed_at": "2026-12-17T07:10:51+08:00"
+ "approved_by": "thegiive（課後恢復演練）",
+ "deployed_at": "2026-12-17T07:11:24+08:00",
+ "note": "課後恢復：app/ 內容取自 9d9433e"
 }
