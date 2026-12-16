@@ -1,12 +1,12 @@
 {
- "kind": "release",
- "source_commit": "b2095ba61c91fccf1a725c281e3ba627cc5670f3",
- "ticket": "SEC-20261217-0659",
+ "kind": "rollback",
+ "source_commit": "60a8f4608bf2446707d8250db3068eca8432bc35",
+ "ticket": null,
  "packages": {
-  "serve": "14.2.8",
-  "compression": "1.8.2"
+  "serve": "14.2.6",
+  "compression": "1.8.1"
  },
- "approved_by": "thegiive（repo 擁有者；Demo 部署經主人同意）",
- "deployed_at": "2026-12-17T07:03:17+08:00",
- "fix_commit": "98d069f9cd949e44f70cdd05e1c0acd6cd78e5ea"
+ "approved_by": "thegiive（回滾演練）",
+ "deployed_at": "2026-12-17T07:04:26+08:00",
+ "rolled_back_from": "b2095ba61c91fccf1a725c281e3ba627cc5670f3"
 }
