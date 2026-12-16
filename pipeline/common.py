@@ -92,7 +92,9 @@ def sh(cmd, cwd=None, timeout=120, stdin=None, env=None):
     if env:
         e.update(env)
     try:
-        r = subprocess.run(cmd, cwd=cwd, input=stdin, capture_output=True, text=True, timeout=timeout, env=e)
+        # 沒有要餵輸入時一律接 /dev/null：子行程（Agent CLI）不可以搶走講師按 Enter 的鍵盤輸入
+        kw = {"input": stdin} if stdin is not None else {"stdin": subprocess.DEVNULL}
+        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=e, **kw)
         return r.returncode, r.stdout, r.stderr
     except subprocess.TimeoutExpired as ex:
         return 124, (ex.stdout or b"").decode("utf-8", "replace") if isinstance(ex.stdout, bytes) else (ex.stdout or ""), "逾時 %ds" % timeout

@@ -98,7 +98,7 @@ def live(a):
             note("請在另一個終端機分頁執行：./demo.sh watch --run %s" % run_id)
         else:
             cmd = [sys.executable, "-m", "pipeline.watch_inbox", "--run", run_id, "--transport", a.transport] + (["--no-agy"] if a.no_agy else [])
-            watcher = subprocess.Popen(cmd, cwd=ROOT, stdout=open(os.path.join(rd, "watcher.stdout"), "w"), stderr=subprocess.STDOUT)
+            watcher = subprocess.Popen(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=open(os.path.join(rd, "watcher.stdout"), "w"), stderr=subprocess.STDOUT)
             note("收信監看程式已在背景啟動（獨立的行程 pid %d），它只認收件匣裡的信。" % watcher.pid)
         d3["send"] = mailer.send(d3["subject"], d3["body"], a.transport)
         save(ctx, 3, d3); S.show_3(d3, "mail")
