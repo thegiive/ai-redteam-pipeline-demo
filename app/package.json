@@ -7,6 +7,6 @@
     "start": "serve -l tcp://127.0.0.1:18133 ."
   },
   "devDependencies": {
-    "serve": "14.2.6"
+    "serve": "14.2.8"
   }
 }
