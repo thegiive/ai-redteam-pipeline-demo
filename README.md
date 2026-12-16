@@ -49,7 +49,7 @@ cp config/local.example.json config/local.json   # 然後填寫
 open recordings/run-*/report.html
 
 # 現場執行（會真的寄 2 封信給自己、真的呼叫 Claude 與 Agy）
-./demo.sh reset                  # 每次現場跑之前：把 main 的 app/ 與線上站還原成基準版本
+./demo.sh reset                  # 每次現場跑之前：把 main 的 app/ 與線上站還原成基準版本（細節見下方「reset 與 restore」）
 ./demo.sh --step                 # 課堂模式，一站一站按 Enter；第 7 站會問核准人姓名
 ./demo.sh --approver "王小明"    # 不停頓（非互動時沒有 --approver 就不部署）
 ./demo.sh --no-deploy            # 跑到驗證信為止
@@ -58,6 +58,9 @@ open recordings/run-*/report.html
 ./demo.sh --step --external-watcher      # 分頁一
 ./demo.sh watch --run <畫面上的執行編號>  # 分頁二
 
+# 課後：把 main 的 app/ 與線上站恢復成最近一次修好的版本
+./demo.sh restore --approver "王小明"
+
 # 回滾線上版本（回到上一次部署；main 不變）
 ./demo.sh rollback --approver "王小明"
 # 回滾之後要把 main 目前的版本再發布上線
@@ -65,6 +68,38 @@ open recordings/run-*/report.html
 ```
 
 每次執行的各站資料與結果頁在 `output/runs/<執行編號>/`（不進版控）。加 `--publish-record` 會把這次執行去識別化後存成 `recordings/run-<編號>/` 供離線重播，並把結果頁發布到 Pages 的 `/report/`。
+
+## 上課前檢查清單
+
+前一天或當天早上，在這個資料夾依序做：
+
+1. `git status` 是乾淨的，而且在 `main` 分支；`git pull` 到最新。
+2. `config/local.json` 存在（收件人、git 身分）；`(cd acceptance && npm ci)` 做過。
+3. `claude`、`agy`、`gh` 都已登入；`claude mcp list` 看到 Gmail 是 Connected。
+4. 本機 18133 埠沒有被占用（`lsof -nP -iTCP:18133 -sTCP:LISTEN` 沒有輸出）。
+5. **先確認備案能用**：`./demo.sh --replay --step` 跑到最後一站，並打開 `recordings/run-*/report.html`。這一步不需要網路。
+6. **把 Demo 站還原成待修的狀態**：`./demo.sh reset`（見下一節）。跑完確認 `version.json` 顯示 `compression` 是 1.8.1。
+7. 上課時：`./demo.sh --step`。第 7 站由講師輸入自己的姓名核准。
+8. 現場如果寄信、收信或 Agent 逾時：按 Ctrl-C，改跑 `./demo.sh --replay --step`。
+9. **課後**：`./demo.sh restore --approver "<姓名>"`，把線上站恢復成修好的版本（如果課堂上已經跑到部署完成，線上本來就是修好的，這一步可以省略，跑了也無害）。
+
+## reset 與 restore 會動到什麼
+
+`./demo.sh reset`（課前，把 Demo 站變回有漏洞的基準版本）：
+
+| 對象 | 變化 |
+|------|------|
+| 本機檔案 | `app/package.json`、`app/package-lock.json` 變回基準版本（`serve` 14.2.6）。其他檔案不動 |
+| git 分支（本機） | `main` 多一個 commit「demo: reset app/ to demo-baseline…」；`gh-pages` 多一個部署 commit 與一個 `pages-<時間>` tag。不刪除任何分支，不改寫歷史 |
+| GitHub 上的 repo | 上述 `main`、`gh-pages` 的新 commit 與 tag 會 push 上去。不 force push |
+| Pages 線上版本 | **會變回有漏洞的基準版本**（`version.json` 的 `kind` 是 `baseline`，`compression` 1.8.1）。`/report/` 不變 |
+| Email | 不寄信，也不呼叫任何 Agent |
+
+如果 `main` 的 `app/` 本來就是基準版本，reset 不會新增 `main` 的 commit，只會重新部署一次線上站。
+
+`./demo.sh restore --approver "<姓名>"`（課後，一個指令恢復）：從 `main` 的歷史裡找出最近一次「沒有命中 CVE 快照」的 `app/`，把它放回 `main`（新增一個 commit）、push，並發布到線上；等到 `version.json` 顯示 `compression` 1.8.2 才算完成。同樣不寄信、不改寫歷史。
+
+注意：線上站是 GitHub Pages 的靜態檔，不會執行 `serve`，所以基準版本掛在線上並不會讓公開站真的受這個公告影響；即使如此，課後仍請執行 restore，讓線上版本資訊與 `main` 都回到修好的狀態。
 
 ## 每一關是怎麼擋的
 
