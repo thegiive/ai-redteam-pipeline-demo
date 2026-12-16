@@ -21,13 +21,13 @@ def verify_body(t, rounds, final_round):
          "修改摘要：%s" % (final_round["fix"]["report"] or {}).get("summary", ""),
          "套件變更：%s" % "；".join("%s %s → %s" % (c["package"], c["before"], c["after"]) for c in final_round["fix"]["diff_lock_summary"] if c["package"] in ("serve", "compression")),
          "", "程式測試（人寫的驗收規格，%d 項全過）：" % len(tests["checks"])]
-    L += ["  [%s] %s %s｜%s" % ("通過" if c["pass"] else "失敗", c["id"], c["title"], c["detail"][:90]) for c in tests["checks"]]
+    L += ["  [%s] %s %s" % ("通過" if c["pass"] else "失敗", c["id"], c["title"]) for c in tests["checks"]]
     if agy:
         L += ["", "QA Agent（Agy）對 QA 五題的判讀：%s" % agy["verdict"]]
         for a in sorted(agy["answers"], key=lambda x: x["q"]):
-            L.append("  %d. %s → %s｜證據：%s" % (a["q"], qa.QUESTIONS[a["q"] - 1], a["answer"], "、".join(a["evidence"])[:110]))
+            L.append("  %d. %s → %s（引用 %d 項證據）" % (a["q"], qa.QUESTIONS[a["q"] - 1], a["answer"], len(a["evidence"])))
         if agy.get("concerns"):
-            L += ["  備註：%s" % "；".join(agy["concerns"])[:300]]
+            L += ["  Agy 另有 %d 則備註（不影響判定），全文見結果頁" % len(agy["concerns"])]
     for r in rounds[:-1]:
         L.append("  第 %d 輪被退回：%s" % (r["round"], "；".join((r.get("qa") or {}).get("reasons") or [r["fix"].get("reason", "")])))
     ev = sha256_text(json.dumps(tests, ensure_ascii=False, sort_keys=True))
