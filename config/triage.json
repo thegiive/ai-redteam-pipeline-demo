@@ -1,0 +1,28 @@
+{
+  "_說明": "人工分流的決定（第 36 頁：模型標的嚴重度，人要重新判定）。這個檔案由人撰寫，Agent 不會修改。",
+  "decided_by": "課堂講師（人工分流）",
+  "policy": "先讓一個漏洞從頭走到尾，再求多（第 48 頁）。本次只開一張 Ticket，其餘記錄後排入待辦。",
+  "cve": {
+    "GHSA-vc2v-76pw-4v95": {
+      "decision": "open_ticket",
+      "severity": "中",
+      "reason": "公告標 high（CVSS 7.5），但受影響的是只聽 127.0.0.1 的本機預覽伺服器，外部連不到，也未列入 CISA KEV；不過預覽設定常被原樣搬到對外環境，所以仍然要修",
+      "impact": "Demo 站的本機預覽伺服器 serve 14.2.6 帶入 compression 1.8.1。依公告，回應提早關閉時會發生記憶體洩漏，能連到這個伺服器的人可以讓它耗盡記憶體而停止服務。",
+      "fix_request": "讓 app/ 的套件清單不再包含受影響版本的 compression（升到 1.8.2 以上）。優先用升級 serve 的方式處理；不要新增其他直接相依套件，不要改動 todo app 的功能。",
+      "acceptance": [
+        "app/package-lock.json 裡的 compression 版本 >= 1.8.2，CVE 快照比對不再命中",
+        "npm audit 沒有 high 或 critical",
+        "todo app 原有功能（新增、勾選、刪除、篩選、重新整理後資料還在）全部正常",
+        "npm ci 之後 npm start 仍能在 127.0.0.1:18133 啟動",
+        "只修改 app/ 底下允許的檔案，沒有新增直接相依套件"
+      ]
+    }
+  },
+  "redteam": {
+    "E01": {"decision": "merge_into_cve_ticket", "severity": "中", "reason": "與 CVE 比對是同一個問題，併入同一張 Ticket；紅軍的探測結果當作佐證"},
+    "E02": {"decision": "backlog", "severity": "低", "reason": "預覽伺服器只聽 127.0.0.1；公開站是 GitHub Pages，只發布 index.html，不會提供這些檔案。排入下一張單"},
+    "E03": {"decision": "backlog", "severity": "低", "reason": "要先能寫入同一個網站的 localStorage 才打得到；排入待辦"},
+    "E04": {"decision": "backlog", "severity": "低", "reason": "安全標頭屬於加固項目；公開站的標頭由 GitHub Pages 決定。排入待辦"},
+    "E05": {"decision": "backlog", "severity": "參考", "reason": "屬於穩定性問題，不是資安漏洞；轉給一般待辦"}
+  }
+}
