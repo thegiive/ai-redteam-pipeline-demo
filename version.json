@@ -1,0 +1,11 @@
+{
+ "kind": "baseline",
+ "source_commit": "60a8f4608bf2446707d8250db3068eca8432bc35",
+ "ticket": null,
+ "packages": {
+  "serve": "14.2.6",
+  "compression": "1.8.1"
+ },
+ "approved_by": null,
+ "deployed_at": "2026-12-17T06:37:29+08:00"
+}
