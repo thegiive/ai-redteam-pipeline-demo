@@ -57,7 +57,7 @@ def run_round(ticket, branch, base, rnd, feedback=None):
                 "report": so})
 
     # ---- Harness 檢查：改了哪些檔案 ----
-    status = git_ok("status", "--porcelain", "--untracked-files=all", cwd=FIX_WT)
+    status = git("status", "--porcelain", "--untracked-files=all", cwd=FIX_WT)[1]  # 不能 strip：每行前兩個字元是狀態碼
     changed = [ln[3:].split(" -> ")[-1].strip('"') for ln in status.split("\n") if ln.strip()]
     allowed = {APP + "/" + f for f in CFG["fix_allowed_files"]}
     outside = sorted(f for f in changed if f not in allowed)

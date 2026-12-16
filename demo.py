@@ -121,7 +121,7 @@ def live(a):
         chain = rj("chain_done.json") or {"status": "UNKNOWN"}
         ctx["chain"] = chain
         save(ctx, 4, {"trigger": tr, "rounds": [{"round": r["round"], "fix": r["fix"]} for r in st["rounds"]]})
-        save(ctx, 5, {"exam": read_json(path("acceptance", "exam", "results.json")), "status": st.get("status"), "chain": chain,
+        save(ctx, 5, {"exam": read_json(path("qa-exam", "results.json")), "status": st.get("status"), "chain": chain,
                       "rounds": [{"round": r["round"], "qa": r.get("qa")} for r in st["rounds"]]})
         S.show_5(ctx["data"][5]); pause(ctx)
         save(ctx, 6, rj("verify_mail.json") or {})
