@@ -1,11 +1,12 @@
 {
- "kind": "baseline",
- "source_commit": "16fb7b5a6e8351e78c45e9e59c5730f6f44b0526",
- "ticket": null,
+ "kind": "release",
+ "source_commit": "13ec843faf5ae85218ea644e22f191f279c338ef",
+ "ticket": "SEC-20261217-0708",
  "packages": {
-  "serve": "14.2.6",
-  "compression": "1.8.1"
+  "serve": "14.2.8",
+  "compression": "1.8.2"
  },
- "approved_by": null,
- "deployed_at": "2026-12-17T07:07:23+08:00"
+ "approved_by": "thegiive（reset 後重跑驗證）",
+ "deployed_at": "2026-12-17T07:10:09+08:00",
+ "fix_commit": "9d9433e5b00d83674ffd65c30be57ad2bbde7be4"
 }
