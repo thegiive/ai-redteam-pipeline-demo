@@ -169,3 +169,34 @@ def reset_to_baseline(log=print):
     dep = publish(head, "baseline")
     live = wait_live(head, log=log)
     return {"main_reset": changed, "main": head, "deploy": dep, "live": live}
+
+
+def restore_fixed(approver, log=print):
+    """課後：把 main 的 app/ 與線上站恢復成「最近一次修好的版本」（新增一個 commit，不改寫歷史）。"""
+    import tempfile
+    from . import cve_match
+    main = CFG["main_branch"]
+    fixed = None
+    for sha in git_ok("log", "--format=%H", main, "--", APP).split("\n"):
+        rc, lock, _ = git("show", "%s:%s/package-lock.json" % (sha, APP))
+        if rc != 0:
+            continue
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            f.write(lock)
+        hits = cve_match.match(f.name)["hits"]
+        os.unlink(f.name)
+        if not hits:
+            fixed = sha
+            break
+    if not fixed:
+        return {"ok": False, "reason": "main 的歷史裡找不到沒有命中 CVE 快照的 app/ 版本（還沒有任何修補被合併過）"}
+    git_ok("checkout", fixed, "--", APP)
+    rc, _, _ = git("diff", "--cached", "--quiet")
+    changed = rc != 0
+    if changed:
+        git_ok(*git_id(), "commit", "-q", "-m", "demo: restore app/ to the fixed version from %s (after classroom run)" % fixed[:7])
+        git_ok("push", "-q", "origin", main, timeout=120)
+    head = git_ok("rev-parse", "HEAD")
+    dep = publish(head, "release", None, approver, {"note": "課後恢復：app/ 內容取自 %s" % fixed[:7]})
+    live = wait_live(head, log=log)
+    return {"ok": live["ok"], "main_changed": changed, "fixed_source": fixed, "main": head, "deploy": dep, "live": live}

@@ -8,7 +8,8 @@
   ./demo.sh watch --run <編號>     只啟動收信監看程式（想在另一個終端機分頁展示時用，搭配 --external-watcher）
   ./demo.sh rollback --approver X  把線上版本回滾到上一版
   ./demo.sh redeploy --approver X  把 main 目前的 app/ 重新發布到線上（回滾之後要再上線時用）
-  ./demo.sh reset                  課堂重跑前：把 main 的 app/ 與線上站還原成基準版本
+  ./demo.sh reset                  課堂重跑前：把 main 的 app/ 與線上站還原成基準版本（有漏洞的版本）
+  ./demo.sh restore --approver X   課後：把 main 的 app/ 與線上站恢復成最近一次修好的版本
   ./demo.sh report [執行編號]      重新產生結果頁
 """
 import argparse, datetime, glob, json, os, subprocess, sys, time
@@ -209,7 +210,7 @@ def replay(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", nargs="?", default="run", choices=["run", "watch", "rollback", "redeploy", "reset", "report"])
+    ap.add_argument("command", nargs="?", default="run", choices=["run", "watch", "rollback", "redeploy", "reset", "restore", "report"])
     ap.add_argument("run_arg", nargs="?")
     ap.add_argument("--step", action="store_true", help="課堂模式：每站停下來等 Enter")
     ap.add_argument("--replay", nargs="?", const=True, help="離線重播（可指定執行編號）")
@@ -243,6 +244,17 @@ def main():
         dep = deploy.publish(ref, "release", None, a.approver, {"note": "重新發布 %s 的 app/（例如回滾演練之後）" % ref})
         lv = deploy.wait_live(dep["version"]["source_commit"], log=note)
         (ok if lv["ok"] else bad)("線上版本：commit %s，compression %s　%s" % (dep["version"]["source_commit"][:8], dep["version"]["packages"]["compression"], lv["url"]))
+        return
+    if a.command == "restore":
+        if not a.approver:
+            sys.exit("部署要具名：請加 --approver <姓名>")
+        preflight()
+        r = deploy.restore_fixed(a.approver, log=note)
+        if r["ok"]:
+            p_ = r["deploy"]["version"]["packages"]
+            ok("已恢復成修好的版本：main %s，線上 serve %s／compression %s　%s" % (r["main"][:8], p_["serve"], p_["compression"], r["live"]["url"]))
+        else:
+            bad("沒有完成：%s" % (r.get("reason") or r.get("live", {}).get("reason")))
         return
     if a.command == "reset":
         preflight()
