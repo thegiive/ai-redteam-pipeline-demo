@@ -1,0 +1,77 @@
+{
+ "approval": {
+  "approver": "thegiive（repo 擁有者；Demo 部署經主人同意）",
+  "approved_at": "2026-12-17T07:03:13+08:00",
+  "commit": "98d069f9cd949e44f70cdd05e1c0acd6cd78e5ea",
+  "branch": "fix/SEC-20261217-0659",
+  "basis": "驗證 Email：[WIS-133-DEMO][VERIFIED] SEC-20261217-0659 驗收通過，等待人工核准部署"
+ },
+ "merge": {
+  "main_before": "ff1d5d9048717f16cae012d45c1ebc6ffbe10c15",
+  "main_after": "b2095ba61c91fccf1a725c281e3ba627cc5670f3",
+  "branch": "fix/SEC-20261217-0659"
+ },
+ "deploy": {
+  "kind": "release",
+  "pages_commit": "d50b0a9aa825d8f1cbacedd2d28432d30d97ae07",
+  "previous_pages_commit": "61e59827b870248771a95445e8a72aee0bf898a1",
+  "previous_version": {
+   "kind": "baseline",
+   "source_commit": "60a8f4608bf2446707d8250db3068eca8432bc35",
+   "ticket": null,
+   "packages": {
+    "serve": "14.2.6",
+    "compression": "1.8.1"
+   },
+   "approved_by": null,
+   "deployed_at": "2026-12-17T06:37:29+08:00"
+  },
+  "tag": "pages-20261217-070317",
+  "version": {
+   "kind": "release",
+   "source_commit": "b2095ba61c91fccf1a725c281e3ba627cc5670f3",
+   "ticket": "SEC-20261217-0659",
+   "packages": {
+    "serve": "14.2.8",
+    "compression": "1.8.2"
+   },
+   "approved_by": "thegiive（repo 擁有者；Demo 部署經主人同意）",
+   "deployed_at": "2026-12-17T07:03:17+08:00",
+   "fix_commit": "98d069f9cd949e44f70cdd05e1c0acd6cd78e5ea"
+  },
+  "pushed_at": "2026-12-17T07:03:19+08:00"
+ },
+ "live": {
+  "ok": true,
+  "url": "https://ai-coding.wiselychen.com/ai-redteam-pipeline-demo/",
+  "version_url": "https://ai-coding.wiselychen.com/ai-redteam-pipeline-demo/version.json",
+  "live_version": {
+   "kind": "release",
+   "source_commit": "b2095ba61c91fccf1a725c281e3ba627cc5670f3",
+   "ticket": "SEC-20261217-0659",
+   "packages": {
+    "serve": "14.2.8",
+    "compression": "1.8.2"
+   },
+   "approved_by": "thegiive（repo 擁有者；Demo 部署經主人同意）",
+   "deployed_at": "2026-12-17T07:03:17+08:00",
+   "fix_commit": "98d069f9cd949e44f70cdd05e1c0acd6cd78e5ea"
+  },
+  "index_status": 200,
+  "waited_seconds": 34,
+  "checked_at": "2026-12-17T07:03:54+08:00"
+ },
+ "preconditions": [
+  [
+   "QA 驗收通過",
+   true
+  ],
+  [
+   "驗證 Email 已寄出",
+   true
+  ]
+ ],
+ "previous_live": "{\n \"kind\": \"baseline\",\n \"source_commit\": \"60a8f4608bf2446707d8250db3068eca8432bc35\",\n \"ticket\": null,\n \"packages\": {\n  \"serve\": \"14.2.6\",\n  \"compression\": \"1.8.1\"\n },\n \"approved_by\": null,\n \"deployed_at\": \"2026-12-17T06:37:29+08:00\"\n}",
+ "repo_url": "https://github.com/thegiive/ai-redteam-pipeline-demo",
+ "rollback_cmd": "./demo.sh rollback --approver <姓名>"
+}

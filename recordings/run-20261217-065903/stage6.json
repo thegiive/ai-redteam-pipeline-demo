@@ -1,0 +1,26 @@
+{
+ "subject": "[WIS-133-DEMO][VERIFIED] SEC-20261217-0659 驗收通過，等待人工核准部署",
+ "body": "這封信是驗收通過的紀錄（課堂 Demo 自動寄出），供人工核准部署時查閱。\n\nTicket：SEC-20261217-0659　compression 1.8.1 命中 CVE-2026-87776（GHSA-vc2v-76pw-4v95）\n結果：驗收通過（共 1 輪修補）\n候選版本：分支 fix/SEC-20261217-0659，commit 98d069f9cd949e44f70cdd05e1c0acd6cd78e5ea\n修改摘要：把 package.json 的 devDependency serve 由 14.2.6 升到 14.2.8，並以 npm install 重新產生 package-lock.json；compression 因此由 1.8.1 升到 1.8.2。沒有新增直接相依套件或 npm script，也沒有動 index.html、serve.json。\n套件變更：compression 1.8.1 → 1.8.2；serve 14.2.6 → 14.2.8\n\n程式測試（人寫的驗收規格，16 項全過）：\n  [通過] V1 Ticket 指出的套件已離開受影響範圍\n  [通過] V2 套件清單不再命中 CVE 快照\n  [通過] F1 可以新增待辦，最新的排最上面\n  [通過] F2 空白內容不會新增\n  [通過] F3 可以勾選完成、再取消\n  [通過] F4 可以刪除指定的一筆，其他不受影響\n  [通過] F5 All／Active／Done 篩選正確\n  [通過] F6 重新整理後資料還在（localStorage）\n  [通過] F9 npm ci 後 npm start 能啟動並提供 todo app\n  [通過] F7 換一筆資料：舊版本存下來的資料格式仍能讀取\n  [通過] F8 換一筆資料：含 HTML 的內容只當文字顯示，不會被執行\n  [通過] N1 npm audit 沒有 high／critical\n  [通過] N2 沒有新增直接相依套件或 npm script\n  [通過] N3 只修改了允許範圍內的檔案\n  [通過] N4 lock 檔一致，套件都來自 registry.npmjs.org\n  [通過] N5 預覽伺服器只聽 127.0.0.1\n\nQA Agent（Agy）對 QA 五題的判讀：PASS\n  1. 原本的漏洞，真的打不進去了？ → 是（引用 6 項證據）\n  2. 正常功能，還能用？ → 是（引用 8 項證據）\n  3. 換個角色、換筆資料，也擋得住？ → 是（引用 3 項證據）\n  4. 有沒有帶進新的漏洞？ → 否（引用 6 項證據）\n  5. 每個結論，都有證據可以查？ → 是（引用 3 項證據）\n  Agy 另有 3 則備註（不影響判定），全文見結果頁\n\n證據：\n  測試結果 JSON 的 SHA-256：5d7806a91d6191acd247843132d78c0a569df0b7fd707780ae11156848c74358\n  驗收規格版本（git tree）：c9c14bd8a910a26aedc871607bb0ce4f33ff10f4\n  QA 過程沒有改動程式碼：是\n\n注意：驗收通過不等於可以上線。部署仍需要具名的人核准。\n",
+ "evidence_sha256": "5d7806a91d6191acd247843132d78c0a569df0b7fd707780ae11156848c74358",
+ "send": {
+  "subject": "[WIS-133-DEMO][VERIFIED] SEC-20261217-0659 驗收通過，等待人工核准部署",
+  "body_sha256": "72a09616130728953b04e8aad379cf0ce22fb6e36f5aa425133ce51bc737731b",
+  "transport": "gmail",
+  "requested_at": "2026-12-17T07:02:16+08:00",
+  "ok": true,
+  "sent_at": "2026-12-17T07:02:32+08:00",
+  "message_id": "<已移除>",
+  "error": "",
+  "agent": {
+   "num_turns": 4,
+   "duration_ms": 13107,
+   "permission_denials": []
+  }
+ },
+ "readback": {
+  "found": true,
+  "from_is_owner": true,
+  "evidence_hash_in_body": true,
+  "date": "2026-12-16T23:02:30Z"
+ }
+}

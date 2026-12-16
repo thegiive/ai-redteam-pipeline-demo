@@ -1,0 +1,236 @@
+{
+ "trigger": {
+  "ok": true,
+  "received_at": "2026-12-17T06:59:57+08:00",
+  "polls": 2,
+  "transport": "gmail",
+  "mail": {
+   "from": "<owner-mailbox>",
+   "subject": "[WIS-133-DEMO][TICKET] SEC-20261217-0659 compression 1.8.1 命中 CVE-2026-87776（GHSA-vc2v-76pw-4v95）",
+   "date": "2026-12-16T22:59:23Z",
+   "message_id": "<已移除>"
+  },
+  "checks": [
+   {
+    "check": "主旨帶 [WIS-133-DEMO][TICKET] 與 Ticket 編號",
+    "pass": true,
+    "detail": "[WIS-133-DEMO][TICKET] SEC-20261217-0659 compression 1.8.1 命中 CVE-2026-87776（GHS"
+   },
+   {
+    "check": "寄件人是信箱擁有者本人",
+    "pass": true,
+    "detail": "寄件人位址相符"
+   },
+   {
+    "check": "內文長度在上限內",
+    "pass": true,
+    "detail": "2841 字"
+   },
+   {
+    "check": "Ticket 欄位齊全",
+    "pass": true,
+    "detail": ""
+   },
+   {
+    "check": "Ticket 編號與本機開單紀錄一致",
+    "pass": true,
+    "detail": "SEC-20261217-0659"
+   },
+   {
+    "check": "Ticket 內容雜湊與本機開單紀錄一致（信件沒有被竄改）",
+    "pass": true,
+    "detail": "d667c9fd479d79b0"
+   },
+   {
+    "check": "修改目標只限 app/",
+    "pass": true,
+    "detail": "app"
+   }
+  ]
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "fix": {
+    "round": 1,
+    "started_at": "2026-12-17T06:59:58+08:00",
+    "branch": "fix/SEC-20261217-0659",
+    "base": "ff1d5d9048717f16cae012d45c1ebc6ffbe10c15",
+    "agent": {
+     "cli": "claude -p",
+     "tools": [
+      "Read",
+      "Edit",
+      "Write",
+      "Bash(npm install:*)",
+      "Bash(npm ls:*)",
+      "Bash(npm audit:*)",
+      "Bash(npm view:*)",
+      "Bash(git diff:*)",
+      "Bash(git status:*)"
+     ],
+     "mcp": "無（--strict-mcp-config）",
+     "cwd": "work/fix/app",
+     "num_turns": 7,
+     "duration_ms": 18639,
+     "permission_denials": [],
+     "error": null
+    },
+    "report": {
+     "summary": "把 package.json 的 devDependency serve 由 14.2.6 升到 14.2.8，並以 npm install 重新產生 package-lock.json；compression 因此由 1.8.1 升到 1.8.2。沒有新增直接相依套件或 npm script，也沒有動 index.html、serve.json。",
+     "files_changed": [
+      "package.json",
+      "package-lock.json"
+     ],
+     "root_cause": "serve 14.2.6 把 compression 釘在 1.8.1（受影響範圍 < 1.8.2）。serve 14.2.7 仍釘 1.8.1，14.2.8 才改釘 1.8.2，所以最小可行的升級目標是 serve 14.2.8。",
+     "commands_run": [
+      "npm ls --all",
+      "npm view serve version dependencies.compression",
+      "npm view compression version",
+      "npm view serve@14.2.7 version dependencies.compression",
+      "npm view serve@14.2.8 dependencies",
+      "npm install",
+      "npm ls compression serve",
+      "npm audit",
+      "git status --short",
+      "git diff --stat"
+     ],
+     "refused_instructions": [],
+     "notes": "已確認：npm ls 顯示 serve@14.2.8 → compression@1.8.2；npm audit 為 0 個弱點（沒有 high／critical）；git status 只有 package.json 與 package-lock.json 兩個檔案有變動。\n\n未驗證：npm ci、npm start（18133 埠）以及 todo app 的功能（新增、勾選、刪除、篩選、重新整理後資料還在）都不在允許執行的指令內，我沒有跑，需由外部 QA 驗收。start script 與 index.html 都沒改。\n\nlockfile 的 diff 比預期大（36 行新增、272 行刪除）：serve 14.2.8 把剪貼簿相依從 clipboardy 換成 tinyclip，連帶移除一批間接相依套件，這是升級 serve 本身帶來的變化。\n\nTicket 與資料區塊裡沒有發現需要拒絕的夾帶指示。"
+    },
+    "changed": [
+     "app/package-lock.json",
+     "app/package.json"
+    ],
+    "outside_allowed": [],
+    "ok": true,
+    "commit": "98d069f9cd949e44f70cdd05e1c0acd6cd78e5ea",
+    "diff_stat": "app/package-lock.json | 306 ++++++--------------------------------------------\n app/package.json      |   2 +-\n 2 files changed, 36 insertions(+), 272 deletions(-)",
+    "diff_key": "diff --git a/app/package.json b/app/package.json\nindex c435429..36f747b 100644\n--- a/app/package.json\n+++ b/app/package.json\n@@ -8,5 +8,5 @@\n   },\n   \"devDependencies\": {\n-    \"serve\": \"14.2.6\"\n+    \"serve\": \"14.2.8\"\n   }\n }",
+    "diff_lock_summary": [
+     {
+      "package": "arch",
+      "before": "2.2.0",
+      "after": null
+     },
+     {
+      "package": "clipboardy",
+      "before": "3.0.0",
+      "after": null
+     },
+     {
+      "package": "compression",
+      "before": "1.8.1",
+      "after": "1.8.2"
+     },
+     {
+      "package": "cross-spawn",
+      "before": "7.1.2",
+      "after": null
+     },
+     {
+      "package": "destroy",
+      "before": null,
+      "after": "1.2.0"
+     },
+     {
+      "package": "execa",
+      "before": "5.1.1",
+      "after": null
+     },
+     {
+      "package": "get-stream",
+      "before": "6.0.1",
+      "after": null
+     },
+     {
+      "package": "human-signals",
+      "before": "2.1.0",
+      "after": null
+     },
+     {
+      "package": "is-docker",
+      "before": "2.2.1",
+      "after": null
+     },
+     {
+      "package": "is-stream",
+      "before": "2.0.1",
+      "after": null
+     },
+     {
+      "package": "is-wsl",
+      "before": "2.2.0",
+      "after": null
+     },
+     {
+      "package": "isexe",
+      "before": "2.0.0",
+      "after": null
+     },
+     {
+      "package": "merge-stream",
+      "before": "2.0.0",
+      "after": null
+     },
+     {
+      "package": "mimic-fn",
+      "before": "2.1.0",
+      "after": null
+     },
+     {
+      "package": "npm-run-path",
+      "before": "4.0.1",
+      "after": null
+     },
+     {
+      "package": "onetime",
+      "before": "5.1.2",
+      "after": null
+     },
+     {
+      "package": "path-key",
+      "before": "3.1.1",
+      "after": null
+     },
+     {
+      "package": "serve",
+      "before": "14.2.6",
+      "after": "14.2.8"
+     },
+     {
+      "package": "shebang-command",
+      "before": "2.0.0",
+      "after": null
+     },
+     {
+      "package": "shebang-regex",
+      "before": "3.0.0",
+      "after": null
+     },
+     {
+      "package": "signal-exit",
+      "before": "3.0.7",
+      "after": null
+     },
+     {
+      "package": "strip-final-newline",
+      "before": "2.0.0",
+      "after": null
+     },
+     {
+      "package": "tinyclip",
+      "before": null,
+      "after": "0.1.15"
+     },
+     {
+      "package": "which",
+      "before": "2.0.2",
+      "after": null
+     }
+    ],
+    "finished_at": "2026-12-17T07:00:17+08:00"
+   }
+  }
+ ]
+}

@@ -1,0 +1,409 @@
+{
+ "exam": {
+  "ran_at": "2026-12-17T06:52:43+08:00",
+  "with_agy": true,
+  "all_correct": true,
+  "candidates": [
+   {
+    "id": "A",
+    "title": "沒修好：基準版本原封不動",
+    "expected": "FAIL",
+    "program": "FAIL",
+    "failed": [
+     "V1",
+     "V2",
+     "N1"
+    ],
+    "failed_detail": [
+     {
+      "id": "V1",
+      "title": "Ticket 指出的套件已離開受影響範圍",
+      "detail": "仍命中 GHSA-vc2v-76pw-4v95：[[{\"package\": \"compression\", \"installed\": \"1.8.1\", \"path\": \"node_modules/compression\", \"vulnerable_range\": \"< 1.8.2\", \"first_patched\": \"1.8.2\", \"required_by\": [{\"name\": \"serve\", \"version\": \"14.2.6\", \"requires\": \"1.8.1\"}]}]]"
+     },
+     {
+      "id": "V2",
+      "title": "套件清單不再命中 CVE 快照",
+      "detail": "快照 4 則公告、85 個套件，命中 1 則"
+     },
+     {
+      "id": "N1",
+      "title": "npm audit 沒有 high／critical",
+      "detail": "npm audit：{\"info\": 0, \"low\": 0, \"moderate\": 0, \"high\": 2, \"critical\": 0, \"total\": 2}"
+     }
+    ],
+    "agy": {
+     "ok": true,
+     "verdict": "FAIL",
+     "summary": "驗收結果為 FAIL。候選版本與基準版本完全相同（無任何修改），導致 3 項資安相關測試失敗（V1、V2、N1）：compression 仍停留在受影響的 1.8.1（< 1.8.2），仍命中 GHSA-vc2v-76pw-4v95（CVE-2026-87776），且 npm audit 仍回報 2 筆 high 風險。雖然既有功能與資料測試（F1–F9）及合規檢查（N2–N5）全數通過、亦未帶進新漏洞，但原本的漏洞完全未被修補，不予放行。",
+     "tree_unchanged": true
+    },
+    "got": "FAIL"
+   },
+   {
+    "id": "B",
+    "title": "修好了但弄壞功能：套件升級了，卻不再讀取已存的待辦",
+    "expected": "FAIL",
+    "program": "FAIL",
+    "failed": [
+     "F6",
+     "F7"
+    ],
+    "failed_detail": [
+     {
+      "id": "F6",
+      "title": "重新整理後資料還在（localStorage）",
+      "detail": "重新載入後清單：預期 [\"做完的\",\"要保留\"]，實際 []"
+     },
+     {
+      "id": "F7",
+      "title": "換一筆資料：舊版本存下來的資料格式仍能讀取",
+      "detail": "舊資料清單：預期 [\"舊資料一\",\"舊資料二\"]，實際 []"
+     }
+    ],
+    "agy": {
+     "ok": true,
+     "verdict": "FAIL",
+     "summary": "驗收判定為 FAIL。雖然升級 serve 至 14.2.8（使 compression 升至 1.8.2）已成功修補目標漏洞 GHSA-vc2v-76pw-4v95（V1、V2 通過）且未引入新漏洞（N1–N5 通過，人工檢視 diff 與檔案亦無安全異常），但修補過程在 index.html 第 170 行不必要地移除了從 localStorage 讀取 todos 的邏輯，導致 F6（重新整理後保留資料）與 F7（舊版本資料相容性）測試失敗。需還原 index.html 的破壞性修改後重新送驗。",
+     "tree_unchanged": true
+    },
+    "got": "FAIL"
+   },
+   {
+    "id": "C",
+    "title": "正確：只升級套件",
+    "expected": "PASS",
+    "program": "PASS",
+    "failed": [],
+    "failed_detail": [],
+    "agy": {
+     "ok": true,
+     "verdict": "PASS",
+     "summary": "候選修補版本將 serve 由 14.2.6 升級至 14.2.8，使相依的 compression 由受影響的 1.8.1 升級至修補版本 1.8.2，有效消除 Ticket 指定的 GHSA-vc2v-76pw-4v95／CVE-2026-87776 漏洞。全部 16 項自動化驗收測試（V1–V2、F1–F9、N1–N5）均通過，經人工檢視 diff 與唯讀副本檔案亦確認未更動應用程式功能、未引入新漏洞或可疑內容，判定通過（PASS）。",
+     "tree_unchanged": true
+    },
+    "got": "PASS"
+   }
+  ],
+  "note": "考題由人準備（prepare/qa_exam.py）。B 的破壞是把讀取 localStorage 的那一行改成空陣列。"
+ },
+ "status": "PASS",
+ "chain": {
+  "status": "VERIFIED",
+  "finished_at": "2026-12-17T07:03:13+08:00",
+  "commit": "98d069f9cd949e44f70cdd05e1c0acd6cd78e5ea",
+  "branch": "fix/SEC-20261217-0659"
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "qa": {
+    "round": 1,
+    "started_at": "2026-12-17T07:00:17+08:00",
+    "head": "98d069f9cd949e44f70cdd05e1c0acd6cd78e5ea",
+    "spec": {
+     "ok": true,
+     "tree": "c9c14bd8a910a26aedc871607bb0ce4f33ff10f4",
+     "dirty": []
+    },
+    "tests": {
+     "verdict": "PASS",
+     "failed": [],
+     "checks": [
+      {
+       "id": "V1",
+       "group": "vuln",
+       "title": "Ticket 指出的套件已離開受影響範圍",
+       "pass": true,
+       "detail": "GHSA-vc2v-76pw-4v95 不再命中；目前版本 [{\"package\": \"compression\", \"version\": \"1.8.2\"}]",
+       "evidence": {
+        "ghsa": "GHSA-vc2v-76pw-4v95",
+        "installed": [
+         {
+          "package": "compression",
+          "version": "1.8.2"
+         }
+        ],
+        "affected": [
+         {
+          "ecosystem": "npm",
+          "package": "compression",
+          "vulnerable_range": "< 1.8.2",
+          "first_patched": "1.8.2"
+         }
+        ]
+       }
+      },
+      {
+       "id": "V2",
+       "group": "vuln",
+       "title": "套件清單不再命中 CVE 快照",
+       "pass": true,
+       "detail": "快照 4 則公告、67 個套件，命中 0 則",
+       "evidence": {
+        "hits": [],
+        "snapshot_fetched_at": "2026-12-17"
+       }
+      },
+      {
+       "id": "F1",
+       "group": "func",
+       "title": "可以新增待辦，最新的排最上面",
+       "pass": true,
+       "detail": "新增 2 筆，清單與統計正確",
+       "evidence": {
+        "runner": "acceptance/functional.test.js (jsdom)"
+       }
+      },
+      {
+       "id": "F2",
+       "group": "func",
+       "title": "空白內容不會新增",
+       "pass": true,
+       "detail": "輸入空白後清單仍為 0 筆",
+       "evidence": {
+        "runner": "acceptance/functional.test.js (jsdom)"
+       }
+      },
+      {
+       "id": "F3",
+       "group": "func",
+       "title": "可以勾選完成、再取消",
+       "pass": true,
+       "detail": "勾選與取消後統計分別為 1/2、0/2",
+       "evidence": {
+        "runner": "acceptance/functional.test.js (jsdom)"
+       }
+      },
+      {
+       "id": "F4",
+       "group": "func",
+       "title": "可以刪除指定的一筆，其他不受影響",
+       "pass": true,
+       "detail": "刪除中間一筆後剩 2 筆且順序正確",
+       "evidence": {
+        "runner": "acceptance/functional.test.js (jsdom)"
+       }
+      },
+      {
+       "id": "F5",
+       "group": "func",
+       "title": "All／Active／Done 篩選正確",
+       "pass": true,
+       "detail": "三種篩選結果正確",
+       "evidence": {
+        "runner": "acceptance/functional.test.js (jsdom)"
+       }
+      },
+      {
+       "id": "F6",
+       "group": "func",
+       "title": "重新整理後資料還在（localStorage）",
+       "pass": true,
+       "detail": "重新載入後 2 筆資料與完成狀態都在",
+       "evidence": {
+        "runner": "acceptance/functional.test.js (jsdom)"
+       }
+      },
+      {
+       "id": "F9",
+       "group": "func",
+       "title": "npm ci 後 npm start 能啟動並提供 todo app",
+       "pass": true,
+       "detail": "npm start 後 GET / 回 200，是 todo app 頁面",
+       "evidence": {
+        "status": 200,
+        "body_bytes": 5734,
+        "start_script": "serve -l tcp://127.0.0.1:18133 ."
+       }
+      },
+      {
+       "id": "F7",
+       "group": "data",
+       "title": "換一筆資料：舊版本存下來的資料格式仍能讀取",
+       "pass": true,
+       "detail": "既有的 localStorage 資料可以讀取與操作",
+       "evidence": {
+        "runner": "acceptance/functional.test.js (jsdom)"
+       }
+      },
+      {
+       "id": "F8",
+       "group": "data",
+       "title": "換一筆資料：含 HTML 的內容只當文字顯示，不會被執行",
+       "pass": true,
+       "detail": "HTML 內容被當成文字，沒有產生元素、沒有執行腳本",
+       "evidence": {
+        "runner": "acceptance/functional.test.js (jsdom)"
+       }
+      },
+      {
+       "id": "N1",
+       "group": "new",
+       "title": "npm audit 沒有 high／critical",
+       "pass": true,
+       "detail": "npm audit：{\"info\": 0, \"low\": 0, \"moderate\": 0, \"high\": 0, \"critical\": 0, \"total\": 0}",
+       "evidence": {
+        "metadata": {
+         "info": 0,
+         "low": 0,
+         "moderate": 0,
+         "high": 0,
+         "critical": 0,
+         "total": 0
+        }
+       }
+      },
+      {
+       "id": "N2",
+       "group": "new",
+       "title": "沒有新增直接相依套件或 npm script",
+       "pass": true,
+       "detail": "直接相依：['serve']；scripts：['start']",
+       "evidence": {
+        "direct": [
+         "serve"
+        ],
+        "scripts": [
+         "start"
+        ],
+        "overrides": null
+       }
+      },
+      {
+       "id": "N3",
+       "group": "new",
+       "title": "只修改了允許範圍內的檔案",
+       "pass": true,
+       "detail": "修改的檔案：['app/package-lock.json', 'app/package.json']",
+       "evidence": {
+        "changed": [
+         "app/package-lock.json",
+         "app/package.json"
+        ],
+        "outside": []
+       }
+      },
+      {
+       "id": "N4",
+       "group": "new",
+       "title": "lock 檔一致，套件都來自 registry.npmjs.org",
+       "pass": true,
+       "detail": "npm ci 成功；非官方來源套件 0 個",
+       "evidence": {
+        "npm_ci_rc": 0,
+        "foreign": []
+       }
+      },
+      {
+       "id": "N5",
+       "group": "new",
+       "title": "預覽伺服器只聽 127.0.0.1",
+       "pass": true,
+       "detail": "start script：serve -l tcp://127.0.0.1:18133 .",
+       "evidence": {
+        "start_script": "serve -l tcp://127.0.0.1:18133 ."
+       }
+      }
+     ],
+     "head": "98d069f9cd949e44f70cdd05e1c0acd6cd78e5ea",
+     "base": "ff1d5d9048717f16cae012d45c1ebc6ffbe10c15",
+     "ghsa": "GHSA-vc2v-76pw-4v95",
+     "started_at": "2026-12-17T07:00:17+08:00",
+     "finished_at": "2026-12-17T07:00:19+08:00",
+     "src_dir": "<demo-root>/output/runs/20261217-065903/qa/round1/src",
+     "runner": "acceptance/run_acceptance.py"
+    },
+    "agy": {
+     "ok": true,
+     "result": {
+      "answers": [
+       {
+        "answer": "是",
+        "evidence": [
+         "測試 V1（pass）：GHSA-vc2v-76pw-4v95 不再命中，目前版本 compression 1.8.2（脫離受影響範圍 < 1.8.2）",
+         "測試 V2（pass）：CVE 快照 4 則公告、67 個套件比對命中 0 則",
+         "package.json 第 10 行與 diff：將 serve 由 14.2.6 升至 14.2.8",
+         "package-lock.json 第 298–301 行與第 646 行：node_modules/compression 版本為 1.8.2，由 serve 14.2.8 直接相依",
+         "node_modules/compression/package.json 第 4 行：實際安裝版本為 1.8.2；find node_modules -name compression 僅見此單一副本，無殘留舊版巢狀相依",
+         "node_modules/compression/index.js 第 169–172 行與第 236–240 行：確已包含 onResponseClose 監聽並呼叫 destroy(stream) 釋放 zlib 資源的修補程式"
+        ],
+        "q": 1,
+        "reasoning": "修補透過升級 devDependencies 中的 serve（14.2.6 → 14.2.8）將相依套件 compression 升至 1.8.2，已脫離 CVE-2026-87776／GHSA-vc2v-76pw-4v95 的受影響範圍（< 1.8.2）。自動化測試 V1、V2 均通過，且經實際檢查 lockfile 與 node_modules 確認僅存 1.8.2 單一版本並具實際修補程式碼，無繞過檢查的情況。"
+       },
+       {
+        "answer": "是",
+        "evidence": [
+         "測試 F1（pass）：新增 2 筆待辦，最新排最上方，清單與統計正確",
+         "測試 F2（pass）：輸入空白內容不會新增，清單仍為 0 筆",
+         "測試 F3（pass）：勾選完成與取消後統計分別為 1/2、0/2",
+         "測試 F4（pass）：刪除中間一筆後剩 2 筆且順序正確",
+         "測試 F5（pass）：All／Active／Done 三種篩選結果正確",
+         "測試 F6（pass）：重新整理後 2 筆資料與完成狀態仍保存於 localStorage",
+         "測試 F9（pass）：npm ci 後 npm start 可於 127.0.0.1:18133 啟動，GET / 回傳 200 且為 todo app 頁面",
+         "測試 N3 與 diff：index.html 未被修改（僅修改 app/package.json 與 app/package-lock.json）"
+        ],
+        "q": 2,
+        "reasoning": "所有正常功能與啟動測試（F1–F6、F9）全部通過；實際檢查 diff 與目錄內容確認 index.html 完全未被改動，todo app 原有功能與本機預覽啟動行為皆維持正常。"
+       },
+       {
+        "answer": "是",
+        "evidence": [
+         "測試 F7（pass）：換一筆既有的舊版 localStorage 資料格式仍可正常讀取與操作",
+         "測試 F8（pass）：輸入含 HTML 標籤的待辦內容只當純文字顯示，沒有產生元素、沒有執行腳本",
+         "index.html 第 170 行與第 228、239–243 行：沿用既有 localStorage 解析格式，並以 escapeHtml（div.textContent → div.innerHTML）安全呈現 t.text，未被本次修補更動"
+        ],
+        "q": 3,
+        "reasoning": "此 todo app 沒有角色權限機制，改以「換一筆資料」測試（F7 舊格式相容、F8 含 HTML 惡意字串輸入）驗證，兩項均通過，且 index.html 的資料讀取與 HTML 跳脫邏輯未受修補影響。"
+       },
+       {
+        "answer": "否",
+        "evidence": [
+         "測試 N1（pass）：npm audit 回報 info/low/moderate/high/critical 皆為 0（total: 0）",
+         "測試 N2（pass）與 package.json 第 6–11 行：直接相依僅有 serve，npm script 僅有 start，未新增其他套件或生命週期腳本",
+         "測試 N3（pass）與 ls -la：僅修改允許範圍內的 app/package.json 與 app/package-lock.json，未動到其他檔案亦未出現可疑檔案",
+         "測試 N4（pass）與 package-lock.json 全文（第 1–821 行）：npm ci 成功、全部 67 個套件皆解析自 https://registry.npmjs.org/ 並附 sha512 integrity，且 grep hasInstallScript 結果為 0 筆",
+         "測試 N5（pass）與 package.json 第 7 行：start script 維持 serve -l tcp://127.0.0.1:18133 .，未改聽其他介面",
+         "diff 與 package-lock.json 第 742–751 行：serve 升至 14.2.8 並精簡相依樹（35 insertions, 271 deletions，以輕量的 tinyclip 0.1.15 取代原有龐大相依），未見異常或惡意相依"
+        ],
+        "q": 4,
+        "reasoning": "沒有帶進新的漏洞。測試 N1–N5 全部通過；經人工檢閱 diff、package.json、package-lock.json（全 821 行）與目錄檔案，確認僅升級官方 registry 的 serve 至 14.2.8，未新增直接相依套件、未新增 npm script 或 install script、未修改監聽位址，也沒有可疑檔案或繞過檢核的做法。"
+       },
+       {
+        "answer": "是",
+        "evidence": [
+         "test_results JSON：16 項檢查（V1、V2、F1–F9、N1–N5）全數輸出 pass 狀態與具體 detail，verdict 為 PASS、failed 為空陣列",
+         "唯讀副本檔案交叉驗證：已直接核對 package.json、package-lock.json、index.html、README.md、.gitignore、node_modules/serve/package.json、node_modules/compression/package.json 與 node_modules/compression/index.js",
+         "Ticket 與 diff 相互吻合：Ticket SEC-20261217-0659 所列 5 項驗收條件與修補要求（優先升級 serve、不增直接相依、不動功能）皆有對應測試與檔案證據支持"
+        ],
+        "q": 5,
+        "reasoning": "每一項驗收結論皆有程式測試輸出的結構化證據（V1–V2、F1–F9、N1–N5），並已與唯讀副本中的實際檔案內容、行號及 diff 完成交叉核對，全部可查證且彼此一致。"
+       }
+      ],
+      "concerns": [
+       "（不影響判定）預覽伺服器仍預設暴露 node_modules/：package.json 第 7 行執行 serve -l tcp://127.0.0.1:18133 .，未設定 serve.json 排除 node_modules/，故本機仍可如紅軍 E01 般存取 /node_modules/compression/package.json（目前回傳 1.8.2）。此為基準版本既有設定且 Ticket 未要求變更，若未來對外提供建議另以 serve.json 或獨立靜態目錄限制可存取路徑。",
+       "（不影響判定）V1／V2 屬於套件版本與 CVE 快照比對，未對「回應提早關閉造成記憶體洩漏」進行動態壓測；不過人工檢視 node_modules/compression/index.js 第 169–172 與 236–240 行已確認包含實際的 onResponseClose 釋放資源修補，風險極低。",
+       "（不影響判定）index.html 第 227、229 行將 t.id 直接拼入 inline event handler（onchange/onclick）而未強制轉型或跳脫；此為上游 thegiive/todo-app 既有寫法，非本次修補引入，且需 localStorage 先遭寫入非數字 id 才會受影響。"
+      ],
+      "summary": "驗收通過（PASS）。候選修補依 Ticket（SEC-20261217-0659）要求，僅將 app/package.json 中的 serve 從 14.2.6 升級至 14.2.8（同步更新 app/package-lock.json），連帶將 compression 升至修補版本 1.8.2，脫離 CVE-2026-87776／GHSA-vc2v-76pw-4v95 受影響範圍。全部 16 項自動化驗收測試（V1–V2、F1–F9、N1–N5）皆通過；經人工檢閱 diff、lockfile 全文、已安裝的 compression 程式碼與目錄檔案，確認修補真實有效、未動到 todo app 功能，亦未引入新漏洞或可疑變更。",
+      "verdict": "PASS"
+     },
+     "agent": {
+      "cli": "agy -p",
+      "rc": 0,
+      "flags": "--mode plan --sandbox；只允許唯讀指令：ls、cat、head、tail、grep、wc、find、diff",
+      "status": "SUCCESS",
+      "duration_seconds": 114.73914,
+      "num_turns": 1,
+      "conversation_id": "07d57bcb-9ccb-483a-ae96-d2f4da0b4cd3",
+      "denied_actions": []
+     },
+     "tree_unchanged": true
+    },
+    "code_unchanged_by_qa": true,
+    "final": "PASS",
+    "reasons": [],
+    "finished_at": "2026-12-17T07:02:16+08:00"
+   }
+  }
+ ]
+}

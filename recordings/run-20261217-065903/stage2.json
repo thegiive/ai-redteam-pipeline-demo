@@ -1,0 +1,117 @@
+{
+ "snapshot_fetched_at": "2026-12-17",
+ "sources": [
+  {
+   "name": "GitHub Advisory Database",
+   "via": "GitHub REST API /advisories/{ghsa_id}",
+   "url": "https://github.com/advisories"
+  },
+  {
+   "name": "CISA KEV",
+   "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "catalog_version": "2026.12.16",
+   "count": 1850
+  },
+  {
+   "name": "NVD",
+   "url": "https://nvd.nist.gov/",
+   "lookup": "CVE-2026-87776",
+   "result": "found: Awaiting Analysis"
+  }
+ ],
+ "packages_checked": 85,
+ "advisories_checked": 4,
+ "hits": [
+  {
+   "ghsa_id": "GHSA-vc2v-76pw-4v95",
+   "cve_id": "CVE-2026-87776",
+   "severity": "high",
+   "cvss_score": 7.5,
+   "summary": "compression vulnerable to Denial of Service via memory leak on premature response close",
+   "source_url": "https://github.com/advisories/GHSA-vc2v-76pw-4v95",
+   "in_cisa_kev": false,
+   "published_at": "2026-10-05T23:28:01Z",
+   "cwes": [
+    "CWE-401",
+    "CWE-459"
+   ],
+   "hits": [
+    {
+     "package": "compression",
+     "installed": "1.8.1",
+     "path": "node_modules/compression",
+     "vulnerable_range": "< 1.8.2",
+     "first_patched": "1.8.2",
+     "required_by": [
+      {
+       "name": "serve",
+       "version": "14.2.6",
+       "requires": "1.8.1"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "misses": [
+  {
+   "ghsa_id": "GHSA-f886-m6hf-6m8v",
+   "cve_id": "CVE-2026-33750",
+   "severity": "medium",
+   "cvss_score": 6.5,
+   "summary": "brace-expansion: Zero-step sequence causes process hang and memory exhaustion",
+   "source_url": "https://github.com/advisories/GHSA-f886-m6hf-6m8v",
+   "in_cisa_kev": false,
+   "published_at": "2026-03-26T18:29:42Z",
+   "cwes": [
+    "CWE-400"
+   ],
+   "installed": [
+    {
+     "package": "brace-expansion",
+     "version": "1.1.22"
+    }
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-ghv9-86vm-4v8m",
+   "cve_id": "CVE-2026-137199",
+   "severity": "critical",
+   "cvss_score": null,
+   "summary": "cross-spawn: Command injection on Windows when spawning batch files",
+   "source_url": "https://github.com/advisories/GHSA-ghv9-86vm-4v8m",
+   "in_cisa_kev": false,
+   "published_at": "2026-12-01T02:58:48Z",
+   "cwes": [
+    "CWE-78"
+   ],
+   "installed": [
+    {
+     "package": "cross-spawn",
+     "version": "7.1.2"
+    }
+   ]
+  },
+  {
+   "ghsa_id": "GHSA-q3j6-qgpj-74h6",
+   "cve_id": "CVE-2026-6321",
+   "severity": "high",
+   "cvss_score": 7.5,
+   "summary": "fast-uri vulnerable to path traversal via percent-encoded dot segments",
+   "source_url": "https://github.com/advisories/GHSA-q3j6-qgpj-74h6",
+   "in_cisa_kev": false,
+   "published_at": "2026-05-08T17:15:09Z",
+   "cwes": [
+    "CWE-22"
+   ],
+   "installed": [
+    {
+     "package": "fast-uri",
+     "version": "3.1.9"
+    }
+   ]
+  }
+ ],
+ "lock_file": "app/package-lock.json",
+ "offline": true
+}
