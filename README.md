@@ -60,6 +60,8 @@ open recordings/run-*/report.html
 
 # 回滾線上版本（回到上一次部署；main 不變）
 ./demo.sh rollback --approver "王小明"
+# 回滾之後要把 main 目前的版本再發布上線
+./demo.sh redeploy --approver "王小明"
 ```
 
 每次執行的各站資料與結果頁在 `output/runs/<執行編號>/`（不進版控）。加 `--publish-record` 會把這次執行去識別化後存成 `recordings/run-<編號>/` 供離線重播，並把結果頁發布到 Pages 的 `/report/`。
