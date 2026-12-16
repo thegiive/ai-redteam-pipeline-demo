@@ -1,12 +1,12 @@
 {
- "kind": "rollback",
- "source_commit": "60a8f4608bf2446707d8250db3068eca8432bc35",
+ "kind": "release",
+ "source_commit": "b2095ba61c91fccf1a725c281e3ba627cc5670f3",
  "ticket": null,
  "packages": {
-  "serve": "14.2.6",
-  "compression": "1.8.1"
+  "serve": "14.2.8",
+  "compression": "1.8.2"
  },
- "approved_by": "thegiive（回滾演練）",
- "deployed_at": "2026-12-17T07:04:26+08:00",
- "rolled_back_from": "b2095ba61c91fccf1a725c281e3ba627cc5670f3"
+ "approved_by": "thegiive（回滾演練後重新發布；原核准見 SEC-20261217-0659 驗證信）",
+ "deployed_at": "2026-12-17T07:05:13+08:00",
+ "note": "重新發布 b2095ba 的 app/（例如回滾演練之後）"
 }
